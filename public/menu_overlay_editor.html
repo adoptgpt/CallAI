@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Menu Overlay Editor</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.4rem; }
+  .tenant-bar { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+  .tenant-bar input { flex: 1; padding: 0.4rem; }
+  .tenant-bar button { padding: 0.4rem 0.8rem; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd; vertical-align: top; }
+  th { font-size: 0.8rem; text-transform: uppercase; color: #666; }
+  input[type="text"] { width: 100%; box-sizing: border-box; padding: 0.3rem; }
+  .save-btn { padding: 0.3rem 0.7rem; }
+  .status { font-size: 0.85rem; color: #777; margin-left: 0.5rem; }
+  .reviewed-row { background: #f4fbf4; }
+</style>
+</head>
+<body>
+
+<h1>Menu Overlay Editor</h1>
+
+<div class="tenant-bar">
+  <input id="tenantId" type="text" placeholder="Tenant ID" />
+  <button id="loadBtn">Load catalog</button>
+</div>
+
+<table id="catalogTable" style="display:none">
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Allergens (comma-separated)</th>
+      <th>Serves</th>
+      <th>Spice level</th>
+      <th>Agent notes</th>
+      <th>Reviewed</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody id="catalogBody"></tbody>
+</table>
+
+<p id="emptyState" style="color:#777"></p>
+
+<script>
+const tenantIdInput = document.getElementById('tenantId');
+const loadBtn = document.getElementById('loadBtn');
+const table = document.getElementById('catalogTable');
+const tbody = document.getElementById('catalogBody');
+const emptyState = document.getElementById('emptyState');
+
+const params = new URLSearchParams(location.search);
+if (params.get('tenantId')) tenantIdInput.value = params.get('tenantId');
+
+async function loadCatalog() {
+  const tenantId = tenantIdInput.value.trim();
+  if (!tenantId) return;
+
+  emptyState.textContent = 'Loading...';
+  table.style.display = 'none';
+  tbody.innerHTML = '';
+
+  const res = await fetch(`/api/tenants/${encodeURIComponent(tenantId)}/catalog`);
+  if (!res.ok) {
+    emptyState.textContent = `Error loading catalog (${res.status})`;
+    return;
+  }
+  const items = await res.json();
+
+  if (items.length === 0) {
+    emptyState.textContent = 'No catalog items for this tenant.';
+    return;
+  }
+
+  emptyState.textContent = '';
+  table.style.display = '';
+
+  for (const item of items) {
+    const overlay = item.overlay || {};
+    const tr = document.createElement('tr');
+    tr.dataset.itemId = item.id;
+    if (overlay.reviewed) tr.classList.add('reviewed-row');
+
+    tr.innerHTML = `
+      <td><strong>${escapeHtml(item.name)}</strong><br><span style="color:#999;font-size:0.8rem">${escapeHtml(item.category || '')}</span></td>
+      <td><input type="text" class="f-allergens" value="${escapeHtml((overlay.allergens || []).join(', '))}" /></td>
+      <td><input type="text" class="f-serves" value="${escapeHtml(overlay.serves || '')}" /></td>
+      <td><input type="text" class="f-spice" value="${escapeHtml(overlay.spiceLevelKey || '')}" /></td>
+      <td><input type="text" class="f-notes" value="${escapeHtml(overlay.agentNotes || '')}" /></td>
+      <td style="text-align:center"><input type="checkbox" class="f-reviewed" ${overlay.reviewed ? 'checked' : ''} /></td>
+      <td><button class="save-btn">Save</button><span class="status"></span></td>
+    `;
+
+    tr.querySelector('.save-btn').addEventListener('click', () => saveOverlay(tr));
+    tbody.appendChild(tr);
+  }
+}
+
+async function saveOverlay(tr) {
+  const itemId = tr.dataset.itemId;
+  const status = tr.querySelector('.status');
+  const body = {
+    allergens: tr.querySelector('.f-allergens').value.split(',').map(s => s.trim()).filter(Boolean),
+    serves: tr.querySelector('.f-serves').value || null,
+    spiceLevelKey: tr.querySelector('.f-spice').value || null,
+    agentNotes: tr.querySelector('.f-notes').value || null,
+    reviewed: tr.querySelector('.f-reviewed').checked,
+  };
+
+  status.textContent = 'Saving...';
+  const res = await fetch(`/api/catalog-items/${encodeURIComponent(itemId)}/overlay`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+  if (res.ok) {
+    status.textContent = 'Saved';
+    tr.classList.toggle('reviewed-row', body.reviewed);
+    setTimeout(() => { status.textContent = ''; }, 1500);
+  } else {
+    status.textContent = `Error (${res.status})`;
+  }
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+loadBtn.addEventListener('click', loadCatalog);
+tenantIdInput.addEventListener('keydown', e => { if (e.key === 'Enter') loadCatalog(); });
+
+if (tenantIdInput.value) loadCatalog();
+</script>
+
+</body>
+</html>
