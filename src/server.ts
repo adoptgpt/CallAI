@@ -7,6 +7,7 @@ const prisma = new PrismaClient();
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "..", "public")));
+app.use("/prototypes", express.static(path.join(__dirname, "..", "prototypes")));
 
 app.get("/api/tenants/:id/catalog", async (req, res) => {
   const items = await prisma.catalogItem.findMany({

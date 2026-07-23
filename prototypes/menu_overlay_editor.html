@@ -32,6 +32,8 @@
     font-size:13.5px;color:var(--sidebar-muted);margin-bottom:2px;cursor:default;}
   .nav-item.active{background:#39332C;color:var(--sidebar-ink);}
   .nav-dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.6;flex-shrink:0;}
+  .nav-sub{font-size:12px;padding:7px 10px 7px 24px;color:var(--sidebar-muted);cursor:pointer;}
+  .nav-sub.active{color:var(--sidebar-ink);font-weight:600;}
   .main{flex:1;padding:28px 36px 60px;max-width:1120px;}
   .topbar{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px;
     flex-wrap:wrap;gap:14px;}
@@ -112,11 +114,14 @@
 <div class="app">
   <div class="sidebar">
     <div class="brand">India Spice House</div>
-    <div class="nav-item"><span class="nav-dot"></span>Overview</div>
-    <div class="nav-item"><span class="nav-dot"></span>Calls &amp; orders</div>
-    <div class="nav-item active"><span class="nav-dot"></span>Menu</div>
-    <div class="nav-item"><span class="nav-dot"></span>Reports</div>
-    <div class="nav-item"><span class="nav-dot"></span>Settings</div>
+    <div class="nav-item" style="cursor:pointer" onclick="location.href='overview_dashboard.html'"><span class="nav-dot"></span>Overview</div>
+    <div class="nav-item" style="cursor:pointer" onclick="location.href='call_transcript_review.html'"><span class="nav-dot"></span>Calls &amp; orders</div>
+    <div class="nav-item active" style="cursor:pointer"><span class="nav-dot"></span>Menu</div>
+    <div class="nav-sub active">Items</div>
+    <div class="nav-sub" onclick="location.href='portion_spice_guide.html'">Portion &amp; spice guide</div>
+    <div class="nav-item" style="cursor:pointer" onclick="location.href='reports_screen.html'"><span class="nav-dot"></span>Reports</div>
+    <div class="nav-item" style="cursor:pointer" onclick="alert('Settings screen is designed but not yet prototyped.')"><span class="nav-dot"></span>Settings</div>
+    <div class="nav-item" style="cursor:pointer" onclick="location.href='support_screen.html'"><span class="nav-dot"></span>Support</div>
   </div>
 
   <div class="main">

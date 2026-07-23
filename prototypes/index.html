@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Voice Platform — Prototype Screens</title>
+<style>
+  :root{
+    --paper:#F6F2EA; --card:#FFFFFF; --ink:#2A2520; --muted:#7A7368; --hair:#E4DDD0;
+    --rust:#B34620; --rust-tint:#F5E3DA;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,"IBM Plex Sans",Segoe UI,Helvetica,Arial,sans-serif;
+    padding:48px 24px;}
+  .wrap{max-width:720px;margin:0 auto;}
+  h1{font-family:Georgia,"Fraunces",serif;font-size:28px;margin-bottom:6px;}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:32px;}
+  .group{margin-bottom:28px;}
+  .group-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;
+    color:var(--rust);margin-bottom:10px;}
+  .card{display:block;background:var(--card);border:0.5px solid var(--hair);border-radius:10px;
+    padding:14px 18px;margin-bottom:8px;text-decoration:none;color:var(--ink);}
+  .card:hover{border-color:var(--rust);}
+  .card-title{font-weight:600;font-size:14px;}
+  .card-sub{font-size:12.5px;color:var(--muted);margin-top:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Voice Platform — Prototype Screens</h1>
+  <div class="sub">Entry points into each flow. Click through using the sidebar/nav on each screen.</div>
+
+  <div class="group">
+    <div class="group-title">Business onboarding</div>
+    <a class="card" href="onboarding_step1.html">
+      <div class="card-title">Step 1 — Business registration</div>
+      <div class="card-sub">Start of the self-serve signup wizard</div>
+    </a>
+  </div>
+
+  <div class="group">
+    <div class="group-title">Restaurant admin (India Spice House)</div>
+    <a class="card" href="overview_dashboard.html">
+      <div class="card-title">Overview</div>
+      <div class="card-sub">Revenue/call stats, recent activity, items needing attention</div>
+    </a>
+  </div>
+
+  <div class="group">
+    <div class="group-title">Platform ops console</div>
+    <a class="card" href="platform_admin_tenants.html">
+      <div class="card-title">Tenant directory</div>
+      <div class="card-sub">Cross-tenant view for the operating company</div>
+    </a>
+  </div>
+</div>
+</body>
+</html>

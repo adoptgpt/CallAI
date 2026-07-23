@@ -103,11 +103,12 @@
 <div class="app">
   <div class="sidebar">
     <div class="brand">India Spice House</div>
-    <div class="nav-item active"><span class="nav-dot"></span>Overview</div>
-    <div class="nav-item"><span class="nav-dot"></span>Calls &amp; orders</div>
-    <div class="nav-item"><span class="nav-dot"></span>Menu</div>
-    <div class="nav-item"><span class="nav-dot"></span>Reports</div>
-    <div class="nav-item"><span class="nav-dot"></span>Settings</div>
+    <div class="nav-item active" style="cursor:pointer"><span class="nav-dot"></span>Overview</div>
+    <div class="nav-item" style="cursor:pointer" onclick="location.href='call_transcript_review.html'"><span class="nav-dot"></span>Calls &amp; orders</div>
+    <div class="nav-item" style="cursor:pointer" onclick="location.href='menu_overlay_editor.html'"><span class="nav-dot"></span>Menu</div>
+    <div class="nav-item" style="cursor:pointer" onclick="location.href='reports_screen.html'"><span class="nav-dot"></span>Reports</div>
+    <div class="nav-item" style="cursor:pointer" onclick="alert('Settings screen is designed but not yet prototyped.')"><span class="nav-dot"></span>Settings</div>
+    <div class="nav-item" style="cursor:pointer" onclick="location.href='support_screen.html'"><span class="nav-dot"></span>Support</div>
     <div class="live-pill"><span class="live-dot"></span>Active — handling calls</div>
   </div>
 
@@ -149,7 +150,7 @@
       <div class="panel">
         <div class="panel-head">
           <div class="panel-title">Recent activity</div>
-          <div class="panel-link">View all</div>
+          <div class="panel-link" style="cursor:pointer" onclick="location.href='call_transcript_review.html'">View all</div>
         </div>
         <table>
           <tr><th>Caller</th><th>Action</th><th>Time</th><th style="text-align:right">Total</th></tr>
@@ -198,7 +199,7 @@
               <div class="attn-sub">Onion Dosa, Masala Dosa +3 more</div>
             </div>
           </div>
-          <div class="attn-btn">Review →</div>
+          <div class="attn-btn" style="cursor:pointer" onclick="location.href='menu_overlay_editor.html'">Review →</div>
         </div>
         <div class="attn-item">
           <div class="attn-left">
@@ -208,7 +209,7 @@
               <div class="attn-sub">Allergy question the agent couldn't answer</div>
             </div>
           </div>
-          <div class="attn-btn">Listen →</div>
+          <div class="attn-btn" style="cursor:pointer" onclick="location.href='call_transcript_review.html'">Listen →</div>
         </div>
       </div>
     </div>

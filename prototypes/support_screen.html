@@ -62,12 +62,12 @@
 <div class="app">
   <div class="sidebar">
     <div class="brand">India Spice House</div>
-    <div class="nav-item"><span class="nav-dot"></span>Overview</div>
-    <div class="nav-item"><span class="nav-dot"></span>Calls &amp; orders</div>
-    <div class="nav-item"><span class="nav-dot"></span>Menu</div>
-    <div class="nav-item"><span class="nav-dot"></span>Reports</div>
-    <div class="nav-item"><span class="nav-dot"></span>Settings</div>
-    <div class="nav-item active"><span class="nav-dot"></span>Support</div>
+    <div class="nav-item" style="cursor:pointer" onclick="location.href='overview_dashboard.html'"><span class="nav-dot"></span>Overview</div>
+    <div class="nav-item" style="cursor:pointer" onclick="location.href='call_transcript_review.html'"><span class="nav-dot"></span>Calls &amp; orders</div>
+    <div class="nav-item" style="cursor:pointer" onclick="location.href='menu_overlay_editor.html'"><span class="nav-dot"></span>Menu</div>
+    <div class="nav-item" style="cursor:pointer" onclick="location.href='reports_screen.html'"><span class="nav-dot"></span>Reports</div>
+    <div class="nav-item" style="cursor:pointer" onclick="alert('Settings screen is designed but not yet prototyped.')"><span class="nav-dot"></span>Settings</div>
+    <div class="nav-item active" style="cursor:pointer"><span class="nav-dot"></span>Support</div>
   </div>
 
   <div class="main">
@@ -81,19 +81,19 @@
         <div class="card-icon chat">💬</div>
         <div class="card-title">Live Chat</div>
         <div class="card-desc">Chat with our support team in real time for fast answers and troubleshooting help.</div>
-        <button class="card-btn">Start Chat</button>
+        <button class="card-btn" onclick="alert('Live chat isn\'t wired up yet in this prototype.')">Start Chat</button>
       </div>
       <div class="card">
         <div class="card-icon ticket">📄</div>
         <div class="card-title">Support Ticket</div>
         <div class="card-desc">Send us the full details for non-urgent issues and we'll follow up as soon as possible.</div>
-        <button class="card-btn">Submit Ticket</button>
+        <button class="card-btn" onclick="alert('Ticket submission isn\'t wired up yet in this prototype.')">Submit Ticket</button>
       </div>
       <div class="card">
         <div class="card-icon email">✉</div>
         <div class="card-title">Email Support</div>
         <div class="card-desc">Reach us at support@ordering-agent.com with any context or screenshots for our team to review.</div>
-        <button class="card-btn">Email Us</button>
+        <button class="card-btn" onclick="location.href='mailto:support@ordering-agent.com'">Email Us</button>
       </div>
     </div>
 
