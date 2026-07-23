@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Overview</title>
+<style>
+  :root{
+    --paper:#F6F2EA;
+    --card:#FFFFFF;
+    --ink:#2A2520;
+    --muted:#7A7368;
+    --hair:#E4DDD0;
+    --rust:#B34620;
+    --rust-tint:#F5E3DA;
+    --sage:#4B7B54;
+    --sage-tint:#E9F1E7;
+    --amber:#D9A441;
+    --amber-tint:#FBF1DE;
+    --blue:#3E7CA6;
+    --blue-tint:#DCEAF3;
+    --sidebar:#231F1B;
+    --sidebar-ink:#EDE6DA;
+    --sidebar-muted:#9A9186;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,"IBM Plex Sans",Segoe UI,Helvetica,Arial,sans-serif;}
+  .app{display:flex;min-height:100vh;}
+  .sidebar{width:200px;flex-shrink:0;background:var(--sidebar);color:var(--sidebar-ink);
+    padding:20px 14px;}
+  .brand{font-family:Georgia,"Fraunces",serif;font-size:19px;font-weight:700;
+    letter-spacing:.2px;margin-bottom:24px;padding-left:6px;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;
+    font-size:13.5px;color:var(--sidebar-muted);margin-bottom:2px;cursor:default;}
+  .nav-item.active{background:#39332C;color:var(--sidebar-ink);}
+  .nav-dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.6;flex-shrink:0;}
+  .status{margin-top:auto;padding-top:20px;}
+  .live-pill{display:flex;align-items:center;gap:8px;background:#39332C;border-radius:9px;
+    padding:9px 11px;font-size:12px;color:var(--sidebar-ink);margin-top:220px;}
+  .live-dot{width:7px;height:7px;border-radius:50%;background:#6FBF7A;flex-shrink:0;}
+
+  .main{flex:1;padding:28px 36px 60px;max-width:1180px;}
+  .topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;
+    flex-wrap:wrap;gap:14px;}
+  .greet{font-family:Georgia,"Fraunces",serif;font-size:26px;font-weight:700;margin:0 0 4px;}
+  .time{color:var(--muted);font-size:13px;margin:0;}
+  .location{display:flex;align-items:center;gap:8px;background:var(--card);
+    border:0.5px solid var(--hair);border-radius:10px;padding:8px 14px;font-size:13px;}
+  .location b{font-weight:600;}
+  .location .live{color:var(--sage);font-weight:600;font-size:11.5px;margin-left:4px;}
+
+  .hero{font-family:Georgia,"Fraunces",serif;font-size:32px;font-weight:700;margin:22px 0 26px;}
+  .hero .num{color:var(--rust);}
+
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px;}
+  .stat{background:var(--card);border:0.5px solid var(--hair);border-radius:12px;padding:16px 18px;}
+  .stat-label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;
+    letter-spacing:.3px;margin-bottom:10px;}
+  .stat-num{font-size:24px;font-weight:700;font-family:"IBM Plex Mono",monospace;}
+  .stat-sub{font-size:11.5px;color:var(--muted);margin-top:4px;}
+
+  .cols{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:16px;align-items:start;}
+  .panel{background:var(--card);border:0.5px solid var(--hair);border-radius:12px;padding:18px 20px;}
+  .panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .panel-title{font-size:15px;font-weight:700;}
+  .panel-link{font-size:12px;color:var(--rust);font-weight:600;cursor:pointer;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;
+    letter-spacing:.3px;padding-bottom:8px;border-bottom:0.5px solid var(--hair);}
+  td{padding:10px 0;border-bottom:0.5px solid var(--hair);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  .caller{font-weight:600;}
+  .subtext{color:var(--muted);font-size:11.5px;}
+  .outcome{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    padding:3px 9px;border-radius:20px;}
+  .outcome.completed{background:var(--sage-tint);color:var(--sage);}
+  .outcome.escalated{background:var(--amber-tint);color:#8A6414;}
+  .outcome.order{background:var(--blue-tint);color:#245073;}
+  td.amt{font-family:"IBM Plex Mono",monospace;text-align:right;color:var(--muted);}
+
+  .bars{display:flex;align-items:flex-end;gap:6px;height:90px;margin:4px 0 8px;}
+  .bar{flex:1;background:var(--hair);border-radius:3px 3px 0 0;position:relative;}
+  .bar.peak{background:var(--rust);}
+  .bar-labels{display:flex;gap:6px;font-size:10px;color:var(--muted);font-family:"IBM Plex Mono",monospace;}
+  .bar-labels span{flex:1;text-align:center;}
+
+  .attn-item{display:flex;justify-content:space-between;align-items:center;padding:11px 0;
+    border-bottom:0.5px solid var(--hair);}
+  .attn-item:last-child{border-bottom:none;padding-bottom:0;}
+  .attn-left{display:flex;align-items:center;gap:10px;}
+  .attn-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;
+    justify-content:center;font-size:14px;flex-shrink:0;}
+  .attn-icon.amber{background:var(--amber-tint);color:#8A6414;}
+  .attn-icon.blue{background:var(--blue-tint);color:#245073;}
+  .attn-title{font-size:13px;font-weight:600;}
+  .attn-sub{font-size:11.5px;color:var(--muted);}
+  .attn-btn{font-size:11.5px;font-weight:600;color:var(--rust);cursor:pointer;white-space:nowrap;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="brand">India Spice House</div>
+    <div class="nav-item active"><span class="nav-dot"></span>Overview</div>
+    <div class="nav-item"><span class="nav-dot"></span>Calls &amp; orders</div>
+    <div class="nav-item"><span class="nav-dot"></span>Menu</div>
+    <div class="nav-item"><span class="nav-dot"></span>Reports</div>
+    <div class="nav-item"><span class="nav-dot"></span>Settings</div>
+    <div class="live-pill"><span class="live-dot"></span>Active — handling calls</div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <p class="greet">Good afternoon, Ravi</p>
+        <p class="time">It's Wednesday, 2:14 PM</p>
+      </div>
+      <div class="location">India Spice House · Eden Prairie, MN <span class="live">● Active</span></div>
+    </div>
+
+    <div class="hero">You've made <span class="num">$3,270</span> this month</div>
+
+    <div class="stat-row">
+      <div class="stat">
+        <div class="stat-label">Staff hours reclaimed</div>
+        <div class="stat-num">59 min</div>
+        <div class="stat-sub">This month</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Calls handled</div>
+        <div class="stat-num">142</div>
+        <div class="stat-sub">18 after hours</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Escalated to staff</div>
+        <div class="stat-num">9</div>
+        <div class="stat-sub">6.3% of calls</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Menu items reviewed</div>
+        <div class="stat-num">6 / 11</div>
+        <div class="stat-sub">5 still need allergen notes</div>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Recent activity</div>
+          <div class="panel-link">View all</div>
+        </div>
+        <table>
+          <tr><th>Caller</th><th>Action</th><th>Time</th><th style="text-align:right">Total</th></tr>
+          <tr>
+            <td><div class="caller">Kumar</div><div class="subtext">(248) 225-4634</div></td>
+            <td><span class="outcome completed">Call completed</span></td>
+            <td class="subtext">13h ago</td>
+            <td class="amt">—</td>
+          </tr>
+          <tr>
+            <td><div class="caller">Jack</div><div class="subtext">(901) 219-3695</div></td>
+            <td><span class="outcome order">Order placed</span></td>
+            <td class="subtext">Yesterday</td>
+            <td class="amt">$30.09</td>
+          </tr>
+          <tr>
+            <td><div class="caller">चेहरान</div><div class="subtext">(612) 229-6987</div></td>
+            <td><span class="outcome escalated">Escalated — allergy question</span></td>
+            <td class="subtext">Yesterday</td>
+            <td class="amt">—</td>
+          </tr>
+          <tr>
+            <td><div class="caller">Robbie</div><div class="subtext">(847) 863-6586</div></td>
+            <td><span class="outcome order">Order placed</span></td>
+            <td class="subtext">2 days ago</td>
+            <td class="amt">$296.47</td>
+          </tr>
+          <tr>
+            <td><div class="caller">Ranjit</div><div class="subtext">(507) 779-0462</div></td>
+            <td><span class="outcome completed">Call completed</span></td>
+            <td class="subtext">2 days ago</td>
+            <td class="amt">—</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Needs your attention</div>
+        </div>
+        <div class="attn-item">
+          <div class="attn-left">
+            <div class="attn-icon amber">5</div>
+            <div>
+              <div class="attn-title">Menu items need review</div>
+              <div class="attn-sub">Onion Dosa, Masala Dosa +3 more</div>
+            </div>
+          </div>
+          <div class="attn-btn">Review →</div>
+        </div>
+        <div class="attn-item">
+          <div class="attn-left">
+            <div class="attn-icon blue">1</div>
+            <div>
+              <div class="attn-title">Escalated call to review</div>
+              <div class="attn-sub">Allergy question the agent couldn't answer</div>
+            </div>
+          </div>
+          <div class="attn-btn">Listen →</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:16px;">
+      <div class="panel-head">
+        <div class="panel-title">Popular call times today</div>
+      </div>
+      <div class="bars">
+        <div class="bar" style="height:20%"></div>
+        <div class="bar" style="height:35%"></div>
+        <div class="bar" style="height:30%"></div>
+        <div class="bar" style="height:45%"></div>
+        <div class="bar peak" style="height:100%"></div>
+        <div class="bar" style="height:50%"></div>
+        <div class="bar" style="height:25%"></div>
+        <div class="bar" style="height:15%"></div>
+      </div>
+      <div class="bar-labels">
+        <span>11am</span><span>12pm</span><span>1pm</span><span>5pm</span>
+        <span>6pm</span><span>7pm</span><span>8pm</span><span>9pm</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

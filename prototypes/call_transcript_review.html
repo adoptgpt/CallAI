@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Call review</title>
+<style>
+  :root{
+    --paper:#F6F2EA; --card:#FFFFFF; --ink:#2A2520; --muted:#7A7368; --hair:#E4DDD0;
+    --rust:#B34620; --rust-tint:#F5E3DA; --sage:#4B7B54; --sage-tint:#E9F1E7;
+    --amber:#D9A441; --amber-tint:#FBF1DE; --blue:#3E7CA6; --blue-tint:#DCEAF3;
+    --sidebar:#231F1B; --sidebar-ink:#EDE6DA; --sidebar-muted:#9A9186;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,"IBM Plex Sans",Segoe UI,Helvetica,Arial,sans-serif;}
+  .app{display:flex;min-height:100vh;}
+  .sidebar{width:200px;flex-shrink:0;background:var(--sidebar);color:var(--sidebar-ink);padding:20px 14px;}
+  .brand{font-family:Georgia,"Fraunces",serif;font-size:19px;font-weight:700;margin-bottom:24px;padding-left:6px;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;
+    font-size:13.5px;color:var(--sidebar-muted);margin-bottom:2px;}
+  .nav-item.active{background:#39332C;color:var(--sidebar-ink);}
+  .nav-dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.6;flex-shrink:0;}
+
+  .main{flex:1;padding:28px 36px 60px;max-width:1180px;}
+  .crumb{font-size:12.5px;color:var(--muted);margin-bottom:6px;}
+  .crumb b{color:var(--ink);cursor:pointer;}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
+  .h1{font-family:Georgia,"Fraunces",serif;font-size:24px;font-weight:700;margin:0 0 4px;}
+  .h1-sub{font-size:13px;color:var(--muted);}
+  .outcome-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;
+    padding:5px 12px;border-radius:20px;background:var(--amber-tint);color:#8A6414;}
+
+  .cols{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start;}
+  .panel{background:var(--card);border:0.5px solid var(--hair);border-radius:12px;padding:18px 20px;}
+  .panel-title{font-size:14px;font-weight:700;margin-bottom:14px;}
+
+  .player{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+  .play-btn{width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;border:none;
+    font-size:14px;cursor:pointer;flex-shrink:0;}
+  .track{flex:1;height:6px;background:var(--hair);border-radius:3px;position:relative;}
+  .track-fill{position:absolute;left:0;top:0;bottom:0;width:38%;background:var(--rust);border-radius:3px;}
+  .track-time{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);white-space:nowrap;}
+
+  .line{display:flex;gap:12px;padding:10px 0;border-bottom:0.5px solid var(--hair);}
+  .line:last-child{border-bottom:none;}
+  .speaker{width:64px;flex-shrink:0;font-size:11px;font-weight:700;text-transform:uppercase;
+    letter-spacing:.3px;padding-top:2px;}
+  .speaker.agent{color:var(--rust);}
+  .speaker.caller{color:var(--blue);}
+  .line-text{font-size:13.5px;line-height:1.55;flex:1;}
+  .line-text.flag{background:var(--amber-tint);padding:8px 10px;border-radius:8px;margin:-4px 0;}
+  .line-ts{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted);
+    padding-top:3px;white-space:nowrap;}
+
+  .flag-note{display:flex;align-items:flex-start;gap:8px;background:var(--amber-tint);color:#5C3E0A;
+    border-radius:8px;padding:10px 12px;font-size:12px;margin:6px 0 4px;}
+  .add-note-btn{margin-top:10px;background:var(--ink);color:#fff;border:none;border-radius:7px;
+    padding:8px 13px;font-size:12px;font-weight:600;cursor:pointer;}
+  .add-note-btn:hover{background:#000;}
+  .add-note-btn.done{background:var(--sage);cursor:default;}
+
+  .side-row{display:flex;justify-content:space-between;font-size:12.5px;padding:8px 0;
+    border-bottom:0.5px solid var(--hair);}
+  .side-row:last-child{border-bottom:none;}
+  .side-label{color:var(--muted);}
+  .side-val{font-weight:600;text-align:right;}
+
+  .item-line{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;}
+  .item-line .amt{font-family:"IBM Plex Mono",monospace;color:var(--muted);}
+
+  .fallback-box{background:var(--blue-tint);border-radius:8px;padding:10px 12px;font-size:12px;
+    color:#245073;margin-top:6px;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="brand">India Spice House</div>
+    <div class="nav-item"><span class="nav-dot"></span>Overview</div>
+    <div class="nav-item active"><span class="nav-dot"></span>Calls &amp; orders</div>
+    <div class="nav-item"><span class="nav-dot"></span>Menu</div>
+    <div class="nav-item"><span class="nav-dot"></span>Reports</div>
+    <div class="nav-item"><span class="nav-dot"></span>Settings</div>
+  </div>
+
+  <div class="main">
+    <div class="crumb"><b>Calls &amp; orders</b> &nbsp;/&nbsp; (612) 229-6987</div>
+    <div class="head">
+      <div>
+        <div class="h1">Call with चेहरान</div>
+        <div class="h1-sub">(612) 229-6987 · Yesterday, 9:11 PM · 2m 29s · <span style="color:var(--blue);font-weight:600;">Detected language: Telugu</span></div>
+      </div>
+      <div class="outcome-tag">⚠ Escalated — allergy question</div>
+    </div>
+
+    <div class="cols">
+      <div class="panel">
+        <div class="panel-title">Recording</div>
+        <div class="player">
+          <button class="play-btn">▶</button>
+          <div class="track"><div class="track-fill"></div></div>
+          <div class="track-time">0:56 / 2:29</div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <div class="panel-title" style="margin-bottom:0;">Transcript</div>
+          <div style="display:flex;gap:4px;background:var(--paper);border:0.5px solid var(--hair);border-radius:8px;padding:3px;">
+            <div id="btn-orig" onclick="setLang('orig')" style="padding:5px 11px;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;background:var(--ink);color:#fff;">Original (Telugu)</div>
+            <div id="btn-en" onclick="setLang('en')" style="padding:5px 11px;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;color:var(--muted);">English translation</div>
+          </div>
+        </div>
+        <div id="transcript-lines">
+        </div>
+
+        <button class="add-note-btn" onclick="markAdded(this)">+ Add cross-contamination note to Guntur Karam Dosa</button>
+      </div>
+
+      <div>
+        <div class="panel" style="margin-bottom:14px;">
+          <div class="panel-title">Outcome</div>
+          <div class="side-row"><div class="side-label">Result</div><div class="side-val">Escalated to staff</div></div>
+          <div class="side-row"><div class="side-label">Duration</div><div class="side-val">2m 29s</div></div>
+          <div class="side-row"><div class="side-label">Order placed</div><div class="side-val">No</div></div>
+          <div class="side-row"><div class="side-label">Transferred to</div><div class="side-val">Front counter</div></div>
+          <div class="fallback-box">Handled by staff after transfer — no order data captured on this call.</div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Item discussed</div>
+          <div class="item-line"><div>Guntur Karam Dosa Special</div><div class="amt">$9.99</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const transcriptData = {
+  orig: [
+    {speaker:'agent', text:'India Spice House కి కాల్ చేసినందుకు ధన్యవాదాలు, ఇది ఆర్డరింగ్ లైన్ — మీకు ఏమి కావాలి?', ts:'0:01'},
+    {speaker:'caller', text:'నమస్తే, నేను గుంటూరు కారం దోశ ఆర్డర్ చేయాలనుకుంటున్నాను, కానీ నా కూతురికి వేరుశెనగ అలర్జీ ఉంది — మలై కబాబ్ మెరినేడ్ దోశ స్టేషన్ దగ్గర వాడతారా?', ts:'0:14'},
+    {speaker:'agent', text:'మా వంటగది స్టేషన్ల క్రాస్-కాంటమినేషన్ సమాచారం నా దగ్గర లేదు. దాన్ని సురక్షితంగా సమాధానం చెప్పగలిగే వ్యక్తితో మిమ్మల్ని కలుపుతాను.', ts:'0:29', flag:true},
+    {speaker:'agent', text:'ఇప్పుడు బదిలీ చేస్తున్నాను, ఒక్క నిమిషం.', ts:'0:36'},
+    {speaker:'caller', text:'సరే, ధన్యవాదాలు.', ts:'0:39'},
+  ],
+  en: [
+    {speaker:'agent', text:'Thanks for calling India Spice House, this is the ordering line — what can I get started for you?', ts:'0:01'},
+    {speaker:'caller', text:'Hi, I want to order the Guntur Karam Dosa, but my daughter has a peanut allergy — is the malai kebab marinade used anywhere near the dosa station?', ts:'0:14'},
+    {speaker:'agent', text:"I don't have specific cross-contamination information for our kitchen stations. Let me connect you with someone at the restaurant who can answer that safely.", ts:'0:29', flag:true},
+    {speaker:'agent', text:'Transferring you now, one moment.', ts:'0:36'},
+    {speaker:'caller', text:'Okay, thank you.', ts:'0:39'},
+  ]
+};
+
+function renderTranscript(lang){
+  const el = document.getElementById('transcript-lines');
+  el.innerHTML = transcriptData[lang].map(l => `
+    <div class="line">
+      <div class="speaker ${l.speaker}">${l.speaker === 'agent' ? 'Agent' : 'Caller'}</div>
+      <div class="line-text ${l.flag ? 'flag' : ''}">${l.text}</div>
+      <div class="line-ts">${l.ts}</div>
+    </div>
+    ${l.flag ? `<div class="flag-note">This is the moment the agent escalated — no cross-contamination data was available for dosa station vs. other prep areas.</div>` : ''}
+  `).join('');
+}
+
+function setLang(lang){
+  document.getElementById('btn-orig').style.background = lang === 'orig' ? '#2A2520' : 'transparent';
+  document.getElementById('btn-orig').style.color = lang === 'orig' ? '#fff' : '#7A7368';
+  document.getElementById('btn-en').style.background = lang === 'en' ? '#2A2520' : 'transparent';
+  document.getElementById('btn-en').style.color = lang === 'en' ? '#fff' : '#7A7368';
+  renderTranscript(lang);
+}
+
+renderTranscript('orig');
+
+function markAdded(btn){
+  btn.textContent = '✓ Added to Guntur Karam Dosa notes';
+  btn.classList.add('done');
+}
+</script>
+
+</body>
+</html>

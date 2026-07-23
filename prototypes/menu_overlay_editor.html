@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Menu overlay editor</title>
+<style>
+  :root{
+    --paper:#F6F2EA;
+    --card:#FFFFFF;
+    --ink:#2A2520;
+    --muted:#7A7368;
+    --hair:#E4DDD0;
+    --rust:#B34620;
+    --rust-tint:#F5E3DA;
+    --sage:#4B7B54;
+    --sage-tint:#E9F1E7;
+    --amber:#D9A441;
+    --amber-tint:#FBF1DE;
+    --sidebar:#231F1B;
+    --sidebar-ink:#EDE6DA;
+    --sidebar-muted:#9A9186;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,"IBM Plex Sans",Segoe UI,Helvetica,Arial,sans-serif;}
+  .app{display:flex;min-height:100vh;}
+  .sidebar{width:200px;flex-shrink:0;background:var(--sidebar);color:var(--sidebar-ink);
+    padding:20px 14px;}
+  .brand{font-family:Georgia,"Fraunces",serif;font-size:19px;font-weight:700;
+    letter-spacing:.2px;margin-bottom:24px;padding-left:6px;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;
+    font-size:13.5px;color:var(--sidebar-muted);margin-bottom:2px;cursor:default;}
+  .nav-item.active{background:#39332C;color:var(--sidebar-ink);}
+  .nav-dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.6;flex-shrink:0;}
+  .main{flex:1;padding:28px 36px 60px;max-width:1120px;}
+  .topbar{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px;
+    flex-wrap:wrap;gap:14px;}
+  .h1{font-family:Georgia,"Fraunces",serif;font-size:26px;font-weight:700;margin:0 0 4px;}
+  .sub{color:var(--muted);font-size:13.5px;margin:0;}
+  .sync-pill{display:flex;align-items:center;gap:10px;background:var(--card);
+    border:0.5px solid var(--hair);border-radius:10px;padding:8px 14px;font-size:12.5px;color:var(--muted);}
+  .sync-pill b{color:var(--ink);font-weight:600;}
+  .resync-btn{background:var(--ink);color:#fff;border:none;border-radius:7px;padding:7px 13px;
+    font-size:12.5px;font-weight:600;cursor:pointer;}
+  .resync-btn:hover{background:#000;}
+  .tabs{display:flex;gap:6px;border-bottom:0.5px solid var(--hair);margin-bottom:20px;
+    overflow-x:auto;}
+  .tab{padding:9px 4px;margin-right:18px;font-size:13.5px;color:var(--muted);cursor:pointer;
+    border-bottom:2px solid transparent;white-space:nowrap;font-weight:500;}
+  .tab.active{color:var(--rust);border-bottom-color:var(--rust);}
+  .tab .count{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);margin-left:4px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+  .item-card{background:var(--card);border:0.5px solid var(--hair);border-radius:12px;
+    padding:14px 16px;cursor:pointer;transition:border-color .12s;}
+  .item-card:hover{border-color:#C9BFAE;}
+  .item-card.review{border-style:dashed;border-color:var(--amber);background:var(--amber-tint);}
+  .item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+  .item-name{font-size:14.5px;font-weight:600;line-height:1.3;}
+  .item-price{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted);
+    white-space:nowrap;}
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    padding:3px 8px 3px 7px;border-radius:20px;margin-top:10px;letter-spacing:.2px;}
+  .badge.review{background:#F3D9A0;color:#5C3E0A;}
+  .badge.synced{background:var(--sage-tint);color:var(--sage);}
+  .chips-preview{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;}
+  .chip{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:5px;letter-spacing:.3px;
+    text-transform:uppercase;border-left:3px solid transparent;}
+  .chip.nuts{background:#F0E4D8;color:#6E4A20;border-left-color:#8B5A2B;}
+  .chip.dairy{background:#DCEAF3;color:#245073;border-left-color:#3E7CA6;}
+  .chip.gluten{background:#F1E7D2;color:#6B531F;border-left-color:#A67C3D;}
+  .chip.shellfish{background:#F6DEE1;color:#7A222D;border-left-color:#B23A48;}
+  .chip.egg{background:#F8EFCF;color:#7A5D10;border-left-color:#C99A2E;}
+  .chip.soy{background:#E6EEDC;color:#3D5426;border-left-color:#5B7A3A;}
+
+  .overlay{position:fixed;inset:0;background:rgba(30,26,20,.35);display:none;
+    align-items:stretch;justify-content:flex-end;z-index:10;}
+  .overlay.open{display:flex;}
+  .drawer{width:420px;max-width:92vw;background:var(--paper);height:100%;
+    box-shadow:-8px 0 24px rgba(0,0,0,.12);padding:26px 26px 30px;overflow-y:auto;}
+  .drawer-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;}
+  .drawer-title{font-family:Georgia,"Fraunces",serif;font-size:21px;font-weight:700;}
+  .drawer-price{font-family:"IBM Plex Mono",monospace;color:var(--muted);font-size:13px;margin-bottom:22px;}
+  .close-btn{background:none;border:none;font-size:20px;color:var(--muted);cursor:pointer;
+    line-height:1;padding:2px 4px;}
+  .field-label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;
+    letter-spacing:.4px;margin:20px 0 8px;}
+  .chip-toggle{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;
+    padding:5px 10px;border-radius:20px;border:1px solid var(--hair);background:var(--card);
+    cursor:pointer;margin:0 6px 6px 0;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);}
+  .chip-toggle.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .row2{display:flex;gap:12px;}
+  .row2 > div{flex:1;}
+  input[type=text],select,textarea{width:100%;font-size:13.5px;padding:9px 10px;
+    border:0.5px solid var(--hair);border-radius:8px;background:var(--card);color:var(--ink);
+    font-family:inherit;}
+  textarea{resize:vertical;min-height:80px;line-height:1.5;}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.4;}
+  .save-bar{display:flex;gap:10px;margin-top:26px;}
+  .save-btn{flex:1;background:var(--rust);color:#fff;border:none;border-radius:8px;
+    padding:11px;font-size:13.5px;font-weight:700;cursor:pointer;}
+  .save-btn:hover{background:#9A3A19;}
+  .cancel-btn{background:none;border:0.5px solid var(--hair);border-radius:8px;
+    padding:11px 16px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;}
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ink);
+    color:#fff;padding:11px 20px;border-radius:9px;font-size:13px;font-weight:600;
+    opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:20;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px);}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="brand">India Spice House</div>
+    <div class="nav-item"><span class="nav-dot"></span>Overview</div>
+    <div class="nav-item"><span class="nav-dot"></span>Calls &amp; orders</div>
+    <div class="nav-item active"><span class="nav-dot"></span>Menu</div>
+    <div class="nav-item"><span class="nav-dot"></span>Reports</div>
+    <div class="nav-item"><span class="nav-dot"></span>Settings</div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <p class="h1">Menu</p>
+        <p class="sub">Add allergens, serving notes, and agent notes so the phone agent can answer questions accurately.</p>
+      </div>
+      <div class="sync-pill">
+        <span>Synced from POS <b>22 hours ago</b></span>
+        <button class="resync-btn" onclick="showToast('Resyncing with Toast…')">Resync</button>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeDrawer()">
+  <div class="drawer" id="drawer"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ALLERGENS = [
+  {key:'nuts', label:'Nuts'},
+  {key:'dairy', label:'Dairy'},
+  {key:'gluten', label:'Gluten'},
+  {key:'shellfish', label:'Shellfish'},
+  {key:'egg', label:'Egg'},
+  {key:'soy', label:'Soy'},
+];
+
+let items = [
+  {id:1, cat:'Thursday Dosa Night', name:'Plain Dosa Special', price:9.99, reviewed:true,
+    allergens:['gluten'], serves:'1 person', pieces:'1 dosa', spice:'Mild', notes:'Comes with sambar and coconut chutney. Vegan on request (skip ghee).'},
+  {id:2, cat:'Thursday Dosa Night', name:'Onion Dosa Special', price:9.99, reviewed:false,
+    allergens:[], serves:'', pieces:'', spice:'', notes:''},
+  {id:3, cat:'Thursday Dosa Night', name:'Guntur Karam Dosa Special', price:9.99, reviewed:true,
+    allergens:['gluten'], serves:'1 person', pieces:'1 dosa', spice:'Very spicy', notes:'Named after Guntur chili — our spiciest dosa. Warn customers who ask for “mild.”'},
+  {id:4, cat:'Thursday Dosa Night', name:'Masala Dosa Special', price:9.99, reviewed:false,
+    allergens:[], serves:'', pieces:'', spice:'', notes:''},
+  {id:5, cat:'Thursday Dosa Night', name:'Egg Chettinad Dosa Special', price:10.99, reviewed:true,
+    allergens:['egg','gluten'], serves:'1 person', pieces:'1 dosa', spice:'Medium', notes:'Not vegetarian — always confirm before adding to a veg order.'},
+  {id:6, cat:'Thursday Dosa Night', name:'Spring Dosa Special', price:9.99, reviewed:false,
+    allergens:[], serves:'', pieces:'', spice:'', notes:''},
+  {id:7, cat:'Veg appetizers', name:'Samosa (2 pcs)', price:5.99, reviewed:true,
+    allergens:['gluten'], serves:'1 person as a starter', pieces:'2 pieces', spice:'Mild', notes:'Ask if they want tamarind or mint chutney — both come free.'},
+  {id:8, cat:'Veg appetizers', name:'Paneer Tikka', price:12.99, reviewed:false,
+    allergens:[], serves:'', pieces:'', spice:'', notes:''},
+  {id:9, cat:'Veg appetizers', name:'Gobi Manchurian', price:11.49, reviewed:true,
+    allergens:['soy','gluten'], serves:'2 people as a side', pieces:'', spice:'Medium', notes:'Ask dry or gravy style — no extra charge either way.'},
+  {id:10, cat:'Grill', name:'Tandoori Chicken (Half)', price:14.99, reviewed:false,
+    allergens:[], serves:'', pieces:'', spice:'', notes:''},
+  {id:11, cat:'Grill', name:'Malai Kebab', price:15.99, reviewed:true,
+    allergens:['dairy'], serves:'2–3 people', pieces:'6 pieces', spice:'Mild', notes:'Marinated in cream and cashew paste — flag for nut-sensitive callers even though nuts aren’t a listed allergen.'},
+];
+
+let activeCat = 'Thursday Dosa Night';
+let activeId = null;
+
+function categories(){
+  const map = {};
+  items.forEach(i => map[i.cat] = (map[i.cat]||0)+1);
+  return Object.keys(map).map(k => ({name:k, count:map[k]}));
+}
+
+function renderTabs(){
+  const el = document.getElementById('tabs');
+  el.innerHTML = categories().map(c =>
+    `<div class="tab ${c.name===activeCat?'active':''}" onclick="setCat('${c.name.replace(/'/g,"\\'")}')">${c.name}<span class="count">${c.count}</span></div>`
+  ).join('');
+}
+
+function setCat(name){ activeCat = name; renderTabs(); renderGrid(); }
+
+function chipHTML(key){
+  const a = ALLERGENS.find(x=>x.key===key);
+  return `<span class="chip ${key}">${a.label}</span>`;
+}
+
+function renderGrid(){
+  const el = document.getElementById('grid');
+  const list = items.filter(i => i.cat === activeCat);
+  el.innerHTML = list.map(i => `
+    <div class="item-card ${i.reviewed?'':'review'}" onclick="openDrawer(${i.id})">
+      <div class="item-top">
+        <div class="item-name">${i.name}</div>
+        <div class="item-price">$${i.price.toFixed(2)}</div>
+      </div>
+      ${i.reviewed
+        ? `<div class="chips-preview">${i.allergens.length ? i.allergens.map(chipHTML).join('') : '<span class="chip" style="background:var(--sage-tint);color:var(--sage);border-left-color:var(--sage)">No allergens</span>'}</div>
+           <span class="badge synced">Reviewed</span>`
+        : `<span class="badge review">Needs review</span>`
+      }
+    </div>
+  `).join('');
+}
+
+function openDrawer(id){
+  activeId = id;
+  const i = items.find(x=>x.id===id);
+  const drawer = document.getElementById('drawer');
+  drawer.innerHTML = `
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-title">${i.name}</div>
+        <div class="drawer-price">$${i.price.toFixed(2)} · synced from POS · ${i.cat}</div>
+      </div>
+      <button class="close-btn" onclick="closeDrawer()">✕</button>
+    </div>
+
+    <div class="field-label">Allergens</div>
+    <div id="chipRow">${ALLERGENS.map(a => `<span class="chip-toggle ${i.allergens.includes(a.key)?'on':''}" data-key="${a.key}" onclick="toggleChip(this)">${a.label}</span>`).join('')}</div>
+    <div class="hint">Tap all that apply. This is what the phone agent checks first when a customer asks about an allergy.</div>
+
+    <div class="field-label">Serving details</div>
+    <div class="row2">
+      <div>
+        <input type="text" id="serves" placeholder="e.g. 1–2 people" value="${i.serves}">
+      </div>
+      <div>
+        <input type="text" id="pieces" placeholder="e.g. 6 pieces" value="${i.pieces}">
+      </div>
+    </div>
+
+    <div class="field-label">Spice level</div>
+    <select id="spice">
+      ${['','Mild','Medium','Spicy','Very spicy'].map(s => `<option value="${s}" ${i.spice===s?'selected':''}>${s || 'Not set'}</option>`).join('')}
+    </select>
+
+    <div class="field-label">Notes for the phone agent</div>
+    <textarea id="notes" placeholder="Anything the agent should know: what it's served with, substitutions, how to describe it, common questions.">${i.notes}</textarea>
+    <div class="hint">Written in plain language — the agent reads this directly when a customer asks about the item.</div>
+
+    <div class="save-bar">
+      <button class="cancel-btn" onclick="closeDrawer()">Cancel</button>
+      <button class="save-btn" onclick="saveItem(${i.id})">Save changes</button>
+    </div>
+  `;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function toggleChip(el){ el.classList.toggle('on'); }
+
+function closeDrawer(){
+  document.getElementById('overlay').classList.remove('open');
+  activeId = null;
+}
+
+function saveItem(id){
+  const i = items.find(x=>x.id===id);
+  const chips = Array.from(document.querySelectorAll('#chipRow .chip-toggle.on')).map(el=>el.dataset.key);
+  i.allergens = chips;
+  i.serves = document.getElementById('serves').value.trim();
+  i.pieces = document.getElementById('pieces').value.trim();
+  i.spice = document.getElementById('spice').value;
+  i.notes = document.getElementById('notes').value.trim();
+  i.reviewed = true;
+  closeDrawer();
+  renderGrid();
+  showToast('Saved — the agent will use this on the next call');
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+renderTabs();
+renderGrid();
+</script>
+
+</body>
+</html>

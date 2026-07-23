@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Set up your voice agent — contact & legal</title>
+<style>
+  :root{
+    --paper:#F6F2EA; --card:#FFFFFF; --ink:#2A2520; --muted:#7A7368; --hair:#E4DDD0;
+    --rust:#B34620; --rust-tint:#F5E3DA; --sage:#4B7B54; --sage-tint:#E9F1E7;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,"IBM Plex Sans",Segoe UI,Helvetica,Arial,sans-serif;}
+  .wrap{max-width:900px;margin:0 auto;padding:40px 28px 80px;}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .brand{font-family:Georgia,"Fraunces",serif;font-size:18px;font-weight:700;}
+  .invite-note{font-size:12px;color:var(--muted);}
+  .h1{font-family:Georgia,"Fraunces",serif;font-size:26px;font-weight:700;margin:18px 0 4px;}
+  .h1-sub{font-size:13.5px;color:var(--muted);margin-bottom:28px;}
+
+  .layout{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:start;}
+  .steps{display:flex;flex-direction:column;gap:2px;}
+  .step{display:flex;align-items:flex-start;gap:11px;padding:11px 4px;}
+  .step-num{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;
+    justify-content:center;font-size:11.5px;font-weight:700;font-family:"IBM Plex Mono",monospace;}
+  .step.done .step-num{background:var(--sage);color:#fff;}
+  .step.active .step-num{background:var(--rust);color:#fff;}
+  .step.upcoming .step-num{background:var(--hair);color:var(--muted);}
+  .step-label{font-size:13px;font-weight:600;padding-top:3px;}
+  .step.upcoming .step-label{color:var(--muted);}
+  .step-line{width:2px;height:16px;background:var(--hair);margin-left:15px;}
+
+  .card{background:var(--card);border:0.5px solid var(--hair);border-radius:14px;padding:28px 30px;}
+  .card-title{font-size:16px;font-weight:700;margin-bottom:2px;}
+  .card-sub{font-size:12.5px;color:var(--muted);margin-bottom:22px;}
+  .section-label{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;
+    color:var(--rust);margin:24px 0 14px;}
+  .section-label:first-of-type{margin-top:0;}
+
+  .field{margin-bottom:18px;}
+  .field-label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;
+    letter-spacing:.3px;margin-bottom:7px;}
+  .field-hint{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.4;}
+  input[type=text],input[type=email],input[type=tel],select{
+    width:100%;font-size:13.5px;padding:10px 12px;border:0.5px solid var(--hair);
+    border-radius:8px;background:var(--paper);color:var(--ink);font-family:inherit;}
+  .row2{display:flex;gap:14px;}
+  .row2 > div{flex:1;}
+
+  .upload-box{border:1.5px dashed var(--hair);border-radius:10px;padding:16px;
+    display:flex;align-items:center;justify-content:space-between;background:var(--paper);}
+  .upload-left{font-size:12.5px;color:var(--muted);}
+  .upload-btn{background:var(--ink);color:#fff;border:none;border-radius:7px;padding:8px 14px;
+    font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0;}
+  .privacy-note{display:flex;gap:8px;background:var(--sage-tint);color:var(--sage);border-radius:8px;
+    padding:10px 12px;font-size:11.5px;margin-top:10px;line-height:1.4;}
+
+  .nav-btns{display:flex;justify-content:space-between;margin-top:28px;}
+  .back-btn{background:none;border:0.5px solid var(--hair);border-radius:8px;padding:11px 20px;
+    font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;}
+  .next-btn{background:var(--rust);color:#fff;border:none;border-radius:8px;padding:11px 24px;
+    font-size:13px;font-weight:700;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="top">
+    <div class="brand">Ordering Agent — Setup</div>
+    <div class="invite-note">Invited by ops@ordering-agent.com · link expires in 6 days</div>
+  </div>
+  <div class="h1">Contact & legal details</div>
+  <div class="h1-sub">Who we should reach out to, and the info we need on file for billing and tax purposes.</div>
+
+  <div class="layout">
+    <div class="steps">
+      <div class="step done">
+        <div class="step-num">✓</div>
+        <div class="step-label">Business info</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step active">
+        <div class="step-num">2</div>
+        <div class="step-label">Contact & legal</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step upcoming">
+        <div class="step-num">3</div>
+        <div class="step-label">Connect your POS</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step upcoming">
+        <div class="step-num">4</div>
+        <div class="step-label">Review & test call</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Primary contact</div>
+
+      <div class="row2">
+        <div class="field">
+          <div class="field-label">Full name</div>
+          <input type="text" placeholder="Ravi Shah">
+        </div>
+        <div class="field">
+          <div class="field-label">Role</div>
+          <input type="text" placeholder="Owner / General Manager">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <div class="field-label">Email</div>
+          <input type="email" placeholder="ravi@indiaspicehouse.com">
+        </div>
+        <div class="field">
+          <div class="field-label">Phone</div>
+          <input type="tel" placeholder="(952) 555-0134">
+          <div class="field-hint">Not shared with customers — this is how our team reaches you.</div>
+        </div>
+      </div>
+
+      <div class="section-label">Legal & billing</div>
+
+      <div class="row2">
+        <div class="field">
+          <div class="field-label">Legal business name</div>
+          <input type="text" placeholder="Shah Hospitality LLC">
+          <div class="field-hint">If different from the name customers know you by.</div>
+        </div>
+        <div class="field">
+          <div class="field-label">Entity type</div>
+          <select><option selected>LLC</option><option>Sole proprietorship</option><option>Corporation</option><option>Partnership</option></select>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <div class="field-label">FEIN</div>
+          <input type="text" placeholder="XX-XXXXXXX">
+        </div>
+        <div class="field">
+          <div class="field-label">Billing email</div>
+          <input type="email" placeholder="billing@indiaspicehouse.com">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">W-9</div>
+        <div class="upload-box">
+          <div class="upload-left">Upload a completed W-9 (PDF)</div>
+          <button class="upload-btn">Choose file</button>
+        </div>
+        <div class="privacy-note">🔒 Stored securely and only used for tax reporting — never shared with customers or shown in your dashboard.</div>
+      </div>
+
+      <div class="nav-btns">
+        <button class="back-btn">← Back</button>
+        <button class="next-btn">Continue to connect your POS →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Portion & spice guide</title>
+<style>
+  :root{
+    --paper:#F6F2EA; --card:#FFFFFF; --ink:#2A2520; --muted:#7A7368; --hair:#E4DDD0;
+    --rust:#B34620; --rust-tint:#F5E3DA; --sage:#4B7B54; --sage-tint:#E9F1E7;
+    --amber:#D9A441; --amber-tint:#FBF1DE;
+    --sidebar:#231F1B; --sidebar-ink:#EDE6DA; --sidebar-muted:#9A9186;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,"IBM Plex Sans",Segoe UI,Helvetica,Arial,sans-serif;}
+  .app{display:flex;min-height:100vh;}
+  .sidebar{width:200px;flex-shrink:0;background:var(--sidebar);color:var(--sidebar-ink);padding:20px 14px;}
+  .brand{font-family:Georgia,"Fraunces",serif;font-size:19px;font-weight:700;margin-bottom:24px;padding-left:6px;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;
+    font-size:13.5px;color:var(--sidebar-muted);margin-bottom:2px;}
+  .nav-item.active{background:#39332C;color:var(--sidebar-ink);}
+  .nav-dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.6;flex-shrink:0;}
+  .nav-sub{font-size:12px;padding:7px 10px 7px 24px;color:var(--sidebar-muted);}
+  .nav-sub.active{color:var(--sidebar-ink);font-weight:600;}
+
+  .main{flex:1;padding:28px 36px 60px;max-width:1280px;}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;flex-wrap:wrap;gap:12px;}
+  .h1{font-family:Georgia,"Fraunces",serif;font-size:24px;font-weight:700;margin:0 0 4px;}
+  .h1-sub{font-size:13px;color:var(--muted);max-width:560px;line-height:1.5;}
+  .add-tier-btn{background:var(--ink);color:#fff;border:none;border-radius:8px;padding:9px 15px;
+    font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;}
+
+  .scale-panel{background:var(--card);border:0.5px solid var(--hair);border-radius:12px;
+    padding:16px 20px;margin:18px 0;}
+  .scale-title{font-size:13px;font-weight:700;margin-bottom:3px;}
+  .scale-sub{font-size:11.5px;color:var(--muted);margin-bottom:14px;}
+  .scale-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .scale-chip{flex:1;min-width:150px;background:var(--paper);border:0.5px solid var(--hair);
+    border-radius:9px;padding:10px 12px;}
+  .scale-chip-head{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;margin-bottom:3px;}
+  .flame{color:var(--rust);font-size:11px;letter-spacing:-1px;}
+  .scale-chip-desc{font-size:11px;color:var(--muted);line-height:1.4;}
+
+  .table-wrap{background:var(--card);border:0.5px solid var(--hair);border-radius:12px;overflow:hidden;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  th{text-align:left;color:var(--muted);font-weight:600;font-size:10.5px;text-transform:uppercase;
+    letter-spacing:.3px;padding:11px 12px;border-bottom:0.5px solid var(--hair);background:#FAF7F1;
+    white-space:nowrap;}
+  th.center, td.center{text-align:center;}
+  td{padding:9px 12px;border-bottom:0.5px solid var(--hair);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  .item-name{font-weight:600;}
+  .item-cat{font-size:10.5px;color:var(--muted);}
+
+  select.spice-select{width:100%;font-size:12px;padding:6px 8px;border:0.5px solid var(--hair);
+    border-radius:6px;background:var(--paper);color:var(--ink);}
+  input.qty-input{width:100%;font-size:12px;padding:6px 8px;border:0.5px solid var(--hair);
+    border-radius:6px;background:var(--paper);color:var(--ink);text-align:center;}
+  input.pieces-input{width:70px;font-size:12px;padding:6px 8px;border:0.5px solid var(--hair);
+    border-radius:6px;background:var(--paper);color:var(--ink);text-align:center;}
+
+  .synced-note{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);
+    margin-top:10px;}
+  .synced-dot{width:6px;height:6px;border-radius:50%;background:var(--sage);}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="brand">India Spice House</div>
+    <div class="nav-item"><span class="nav-dot"></span>Overview</div>
+    <div class="nav-item"><span class="nav-dot"></span>Calls &amp; orders</div>
+    <div class="nav-item active"><span class="nav-dot"></span>Menu</div>
+    <div class="nav-sub">Items</div>
+    <div class="nav-sub active">Portion &amp; spice guide</div>
+    <div class="nav-item"><span class="nav-dot"></span>Reports</div>
+    <div class="nav-item"><span class="nav-dot"></span>Settings</div>
+  </div>
+
+  <div class="main">
+    <div class="head">
+      <div>
+        <div class="h1">Portion &amp; spice guide</div>
+        <div class="h1-sub">Edit every item's spice level and catering quantities in one table. Changes here show up on the item's own page too — it's the same information, just a faster way to update it all at once.</div>
+      </div>
+      <button class="add-tier-btn" onclick="alert('Adds a new group-size column, e.g. 25 people — applies to every item automatically')">+ Add group size</button>
+    </div>
+
+    <div class="scale-panel">
+      <div class="scale-title">Spice scale</div>
+      <div class="scale-sub">Defined once, used by every item below. Edit a description here and it updates everywhere that level is used.</div>
+      <div class="scale-row">
+        <div class="scale-chip"><div class="scale-chip-head"><span class="flame">●</span>Mild</div><div class="scale-chip-desc">No real heat. Safe default for spice-sensitive guests.</div></div>
+        <div class="scale-chip"><div class="scale-chip-head"><span class="flame">●●</span>Medium</div><div class="scale-chip-desc">Noticeable warmth. Most customers are comfortable here.</div></div>
+        <div class="scale-chip"><div class="scale-chip-head"><span class="flame">●●●</span>Spicy</div><div class="scale-chip-desc">Real heat. Ask before recommending to a first-time caller.</div></div>
+        <div class="scale-chip"><div class="scale-chip-head"><span class="flame">●●●●</span>Very spicy</div><div class="scale-chip-desc">Our hottest. Only recommend if they ask for it directly.</div></div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <tr>
+          <th style="min-width:190px;">Item</th>
+          <th style="min-width:130px;">Spice level</th>
+          <th class="center">Pieces / unit</th>
+          <th class="center">Serves 10</th>
+          <th class="center">Serves 15</th>
+          <th class="center">Serves 20</th>
+        </tr>
+
+        <tr>
+          <td><div class="item-name">Plain Dosa Special</div><div class="item-cat">Thursday Dosa Night</div></td>
+          <td>
+            <select class="spice-select"><option>Mild</option><option>Medium</option><option>Spicy</option><option>Very spicy</option></select>
+          </td>
+          <td class="center"><input class="pieces-input" value="1 dosa"></td>
+          <td class="center"><input class="qty-input" value="10 dosas"></td>
+          <td class="center"><input class="qty-input" value="15 dosas"></td>
+          <td class="center"><input class="qty-input" value="20 dosas"></td>
+        </tr>
+
+        <tr>
+          <td><div class="item-name">Guntur Karam Dosa Special</div><div class="item-cat">Thursday Dosa Night</div></td>
+          <td>
+            <select class="spice-select"><option>Mild</option><option>Medium</option><option>Spicy</option><option selected>Very spicy</option></select>
+          </td>
+          <td class="center"><input class="pieces-input" value="1 dosa"></td>
+          <td class="center"><input class="qty-input" value="10 dosas"></td>
+          <td class="center"><input class="qty-input" value="15 dosas"></td>
+          <td class="center"><input class="qty-input" value="20 dosas"></td>
+        </tr>
+
+        <tr>
+          <td><div class="item-name">Samosa (2 pcs)</div><div class="item-cat">Veg appetizers</div></td>
+          <td>
+            <select class="spice-select"><option selected>Mild</option><option>Medium</option><option>Spicy</option><option>Very spicy</option></select>
+          </td>
+          <td class="center"><input class="pieces-input" value="2 pcs"></td>
+          <td class="center"><input class="qty-input" value="25 pcs"></td>
+          <td class="center"><input class="qty-input" value="38 pcs"></td>
+          <td class="center"><input class="qty-input" value="50 pcs"></td>
+        </tr>
+
+        <tr>
+          <td><div class="item-name">Gobi Manchurian</div><div class="item-cat">Veg appetizers</div></td>
+          <td>
+            <select class="spice-select"><option>Mild</option><option selected>Medium</option><option>Spicy</option><option>Very spicy</option></select>
+          </td>
+          <td class="center"><input class="pieces-input" value="—"></td>
+          <td class="center"><input class="qty-input" value="2 trays"></td>
+          <td class="center"><input class="qty-input" value="3 trays"></td>
+          <td class="center"><input class="qty-input" value="4 trays"></td>
+        </tr>
+
+        <tr>
+          <td><div class="item-name">Malai Kebab</div><div class="item-cat">Grill</div></td>
+          <td>
+            <select class="spice-select"><option selected>Mild</option><option>Medium</option><option>Spicy</option><option>Very spicy</option></select>
+          </td>
+          <td class="center"><input class="pieces-input" value="6 pcs"></td>
+          <td class="center"><input class="qty-input" value="18 pcs"></td>
+          <td class="center"><input class="qty-input" value="26 pcs"></td>
+          <td class="center"><input class="qty-input" value="34 pcs"></td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="synced-note"><span class="synced-dot"></span>Editing a row here updates that item's own page — and editing the item's own page updates this table. Same data either way.</div>
+  </div>
+</div>
+
+</body>
+</html>

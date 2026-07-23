@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Platform admin — tenants</title>
+<style>
+  :root{
+    --paper:#F6F2EA; --card:#FFFFFF; --ink:#2A2520; --muted:#7A7368; --hair:#E4DDD0;
+    --rust:#B34620; --rust-tint:#F5E3DA; --sage:#4B7B54; --sage-tint:#E9F1E7;
+    --amber:#D9A441; --amber-tint:#FBF1DE; --blue:#3E7CA6; --blue-tint:#DCEAF3;
+    --red:#B23A48; --red-tint:#F6DEE1;
+    --sidebar:#1B2420; --sidebar-ink:#E5EDE7; --sidebar-muted:#8FA093;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,"IBM Plex Sans",Segoe UI,Helvetica,Arial,sans-serif;}
+  .app{display:flex;min-height:100vh;}
+  .sidebar{width:200px;flex-shrink:0;background:var(--sidebar);color:var(--sidebar-ink);padding:20px 14px;}
+  .brand{font-family:Georgia,"Fraunces",serif;font-size:18px;font-weight:700;margin-bottom:2px;padding-left:6px;}
+  .brand-sub{font-size:11px;color:var(--sidebar-muted);padding-left:6px;margin-bottom:22px;text-transform:uppercase;letter-spacing:.4px;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;
+    font-size:13.5px;color:var(--sidebar-muted);margin-bottom:2px;}
+  .nav-item.active{background:#28352E;color:var(--sidebar-ink);}
+  .nav-dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.6;flex-shrink:0;}
+
+  .main{flex:1;padding:28px 36px 60px;max-width:1280px;}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
+  .h1{font-family:Georgia,"Fraunces",serif;font-size:24px;font-weight:700;margin:0 0 4px;}
+  .h1-sub{font-size:13px;color:var(--muted);}
+  .add-btn{background:var(--ink);color:#fff;border:none;border-radius:8px;padding:10px 16px;
+    font-size:13px;font-weight:600;cursor:pointer;}
+
+  .stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px;}
+  .stat{background:var(--card);border:0.5px solid var(--hair);border-radius:12px;padding:14px 16px;}
+  .stat-label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;
+    letter-spacing:.3px;margin-bottom:8px;}
+  .stat-num{font-size:21px;font-weight:700;font-family:"IBM Plex Mono",monospace;}
+  .stat-num.warn{color:var(--red);}
+
+  .toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
+  .search{flex:1;min-width:220px;padding:9px 12px;border:0.5px solid var(--hair);border-radius:8px;
+    font-size:13px;background:var(--card);}
+  .filter-chip{padding:8px 13px;border-radius:8px;border:0.5px solid var(--hair);background:var(--card);
+    font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;}
+  .filter-chip.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  .panel{background:var(--card);border:0.5px solid var(--hair);border-radius:12px;overflow:hidden;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;
+    letter-spacing:.3px;padding:12px 14px;border-bottom:0.5px solid var(--hair);background:#FAF7F1;}
+  td{padding:12px 14px;border-bottom:0.5px solid var(--hair);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr.tenant-row{cursor:pointer;}
+  tr.tenant-row:hover{background:#FAF7F1;}
+
+  .biz-name{font-weight:600;}
+  .biz-sub{font-size:11.5px;color:var(--muted);}
+  .vertical-tag{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:5px;
+    text-transform:uppercase;letter-spacing:.3px;}
+  .vertical-tag.restaurant{background:var(--rust-tint);color:#7A2E12;}
+  .vertical-tag.hotel{background:var(--blue-tint);color:#245073;}
+  .vertical-tag.dental{background:#E6EEDC;color:#3D5426;}
+  .vertical-tag.retail{background:#F8EFCF;color:#7A5D10;}
+
+  .status-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    padding:3px 9px;border-radius:20px;}
+  .status-pill.active{background:var(--sage-tint);color:var(--sage);}
+  .status-pill.onboarding{background:var(--amber-tint);color:#8A6414;}
+  .status-pill.attention{background:var(--red-tint);color:var(--red);}
+  .status-pill.paused{background:#EEEAE0;color:var(--muted);}
+
+  .sync-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;}
+  .sync-dot.ok{background:var(--sage);}
+  .sync-dot.stale{background:var(--amber);}
+  .sync-dot.broken{background:var(--red);}
+
+  .review-bar{width:60px;height:5px;background:var(--hair);border-radius:3px;position:relative;display:inline-block;vertical-align:middle;margin-right:6px;}
+  .review-fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--sage);}
+  .review-fill.low{background:var(--amber);}
+
+  .esc-num{font-family:"IBM Plex Mono",monospace;}
+  .esc-num.high{color:var(--red);font-weight:700;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="brand">Ops console</div>
+    <div class="brand-sub">Platform admin</div>
+    <div class="nav-item active"><span class="nav-dot"></span>Tenants</div>
+    <div class="nav-item"><span class="nav-dot"></span>Platform health</div>
+    <div class="nav-item"><span class="nav-dot"></span>Billing</div>
+    <div class="nav-item"><span class="nav-dot"></span>Support tickets</div>
+    <div class="nav-item"><span class="nav-dot"></span>Team &amp; roles</div>
+  </div>
+
+  <div class="main">
+    <div class="head">
+      <div>
+        <div class="h1">Tenants</div>
+        <div class="h1-sub">Every business signed up across all verticals</div>
+      </div>
+      <button class="add-btn">+ Add tenant</button>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat"><div class="stat-label">Total tenants</div><div class="stat-num">47</div></div>
+      <div class="stat"><div class="stat-label">Active</div><div class="stat-num">38</div></div>
+      <div class="stat"><div class="stat-label">Onboarding</div><div class="stat-num">6</div></div>
+      <div class="stat"><div class="stat-label">Needs attention</div><div class="stat-num warn">3</div></div>
+      <div class="stat"><div class="stat-label">Calls this week (all)</div><div class="stat-num">2,184</div></div>
+    </div>
+
+    <div class="toolbar">
+      <input class="search" placeholder="Search by business name, phone, or contact…">
+      <div class="filter-chip active">All verticals</div>
+      <div class="filter-chip">Restaurant</div>
+      <div class="filter-chip">Hotel / motel</div>
+      <div class="filter-chip">Dental</div>
+      <div class="filter-chip">Retail</div>
+    </div>
+
+    <div class="panel">
+      <table>
+        <tr>
+          <th>Business</th>
+          <th>Vertical</th>
+          <th>Status</th>
+          <th>Backend sync</th>
+          <th>Menu reviewed</th>
+          <th>Escalations (7d)</th>
+          <th>Calls (7d)</th>
+          <th>Since</th>
+        </tr>
+
+        <tr class="tenant-row" onclick="alert('Opens tenant detail: India Spice House')">
+          <td>
+            <div class="biz-name" title="ravi@indiaspicehouse.com · (952) 555-0134">India Spice House</div>
+            <div class="biz-sub">Eden Prairie, MN · Ravi Shah</div>
+          </td>
+          <td><span class="vertical-tag restaurant">Restaurant</span></td>
+          <td><span class="status-pill active">Active</span></td>
+          <td><span class="sync-dot ok"></span>Toast · 22h ago</td>
+          <td><span class="review-bar"><span class="review-fill" style="width:55%"></span></span>6/11</td>
+          <td><span class="esc-num">2</span></td>
+          <td>142</td>
+          <td class="biz-sub">Mar 2026</td>
+        </tr>
+
+        <tr class="tenant-row" onclick="alert('Opens tenant detail: Lakeview Motor Inn')">
+          <td>
+            <div class="biz-name" title="carla@lakeviewmotorinn.com · (218) 555-0192">Lakeview Motor Inn</div>
+            <div class="biz-sub">Duluth, MN · Carla Nguyen</div>
+          </td>
+          <td><span class="vertical-tag hotel">Hotel / motel</span></td>
+          <td><span class="status-pill attention">Needs attention</span></td>
+          <td><span class="sync-dot broken"></span>Cloudbeds · failed</td>
+          <td><span class="review-bar"><span class="review-fill" style="width:80%"></span></span>12/15</td>
+          <td><span class="esc-num high">11</span></td>
+          <td>63</td>
+          <td class="biz-sub">Jan 2026</td>
+        </tr>
+
+        <tr class="tenant-row" onclick="alert('Opens tenant detail: Bright Smile Dental')">
+          <td>
+            <div class="biz-name" title="amina@brightsmiledental.com · (651) 555-0147">Bright Smile Dental</div>
+            <div class="biz-sub">St. Paul, MN · Dr. Amina Farouk</div>
+          </td>
+          <td><span class="vertical-tag dental">Dental</span></td>
+          <td><span class="status-pill onboarding">Onboarding</span></td>
+          <td><span class="sync-dot stale"></span>Dentrix · not connected</td>
+          <td><span class="review-bar"><span class="review-fill low" style="width:0%"></span></span>0/8</td>
+          <td><span class="esc-num">—</span></td>
+          <td>0</td>
+          <td class="biz-sub">Signed up 3d ago</td>
+        </tr>
+
+        <tr class="tenant-row" onclick="alert('Opens tenant detail: Corner Hardware Co.')">
+          <td>
+            <div class="biz-name" title="tom@cornerhardwareco.com · (612) 555-0118">Corner Hardware Co.</div>
+            <div class="biz-sub">Minneapolis, MN · Tom Reyes</div>
+          </td>
+          <td><span class="vertical-tag retail">Retail</span></td>
+          <td><span class="status-pill active">Active</span></td>
+          <td><span class="sync-dot ok"></span>Shopify · 4h ago</td>
+          <td><span class="review-bar"><span class="review-fill" style="width:95%"></span></span>38/40</td>
+          <td><span class="esc-num">0</span></td>
+          <td>29</td>
+          <td class="biz-sub">Nov 2025</td>
+        </tr>
+
+        <tr class="tenant-row" onclick="alert('Opens tenant detail: Bombay Grill Express')">
+          <td>
+            <div class="biz-name" title="priya@bombaygrillexpress.com · (952) 555-0165">Bombay Grill Express</div>
+            <div class="biz-sub">Bloomington, MN · Priya Nair</div>
+          </td>
+          <td><span class="vertical-tag restaurant">Restaurant</span></td>
+          <td><span class="status-pill attention">Needs attention</span></td>
+          <td><span class="sync-dot ok"></span>Clover · 6h ago</td>
+          <td><span class="review-bar"><span class="review-fill low" style="width:20%"></span></span>4/19</td>
+          <td><span class="esc-num high">8</span></td>
+          <td>0</td>
+          <td class="biz-sub">Apr 2026</td>
+        </tr>
+
+        <tr class="tenant-row" onclick="alert('Opens tenant detail: Northside Family Retreat Motel')">
+          <td>
+            <div class="biz-name" title="dana@sunsetridgeretail.com · (507) 555-0173">Sunset Ridge Retail</div>
+            <div class="biz-sub">Rochester, MN · Dana Whitfield</div>
+          </td>
+          <td><span class="vertical-tag retail">Retail</span></td>
+          <td><span class="status-pill paused">Paused</span></td>
+          <td><span class="sync-dot stale"></span>Square · 6d ago</td>
+          <td><span class="review-bar"><span class="review-fill" style="width:70%"></span></span>21/30</td>
+          <td><span class="esc-num">—</span></td>
+          <td>0</td>
+          <td class="biz-sub">Aug 2025</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Support</title>
+<style>
+  :root{
+    --paper:#F6F2EA; --card:#FFFFFF; --ink:#2A2520; --muted:#7A7368; --hair:#E4DDD0;
+    --rust:#B34620; --rust-tint:#F5E3DA; --sage:#4B7B54; --sage-tint:#E9F1E7;
+    --blue:#3E7CA6; --blue-tint:#DCEAF3;
+    --sidebar:#231F1B; --sidebar-ink:#EDE6DA; --sidebar-muted:#9A9186;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,"IBM Plex Sans",Segoe UI,Helvetica,Arial,sans-serif;}
+  .app{display:flex;min-height:100vh;}
+  .sidebar{width:200px;flex-shrink:0;background:var(--sidebar);color:var(--sidebar-ink);padding:20px 14px;}
+  .brand{font-family:Georgia,"Fraunces",serif;font-size:19px;font-weight:700;margin-bottom:24px;padding-left:6px;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;
+    font-size:13.5px;color:var(--sidebar-muted);margin-bottom:2px;}
+  .nav-item.active{background:#39332C;color:var(--sidebar-ink);}
+  .nav-dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.6;flex-shrink:0;}
+
+  .main{flex:1;padding:48px 36px 60px;max-width:1000px;}
+  .head{text-align:center;margin-bottom:36px;}
+  .h1{font-family:Georgia,"Fraunces",serif;font-size:28px;font-weight:700;margin:0 0 8px;}
+  .h1-sub{font-size:14px;color:var(--muted);}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:40px;}
+  .card{background:var(--card);border:0.5px solid var(--hair);border-radius:14px;padding:26px 22px;text-align:center;}
+  .card-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    font-size:19px;margin:0 auto 16px;}
+  .card-icon.chat{background:var(--rust-tint);color:var(--rust);}
+  .card-icon.ticket{background:var(--blue-tint);color:var(--blue);}
+  .card-icon.email{background:var(--sage-tint);color:var(--sage);}
+  .card-title{font-size:15px;font-weight:700;margin-bottom:8px;}
+  .card-desc{font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:18px;min-height:56px;}
+  .card-btn{background:var(--ink);color:#fff;border:none;border-radius:8px;padding:10px 18px;
+    font-size:12.5px;font-weight:700;cursor:pointer;width:100%;}
+
+  .status-panel{background:var(--card);border:0.5px solid var(--hair);border-radius:12px;padding:18px 22px;
+    display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+  .status-left{display:flex;align-items:center;gap:10px;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--sage);}
+  .status-text{font-size:13px;font-weight:600;}
+  .status-sub{font-size:11.5px;color:var(--muted);}
+  .status-link{font-size:12px;font-weight:600;color:var(--rust);cursor:pointer;}
+
+  .faq-panel{background:var(--card);border:0.5px solid var(--hair);border-radius:12px;padding:20px 24px;}
+  .faq-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+  .faq-title{font-size:14px;font-weight:700;}
+  .faq-link{font-size:12px;font-weight:600;color:var(--rust);cursor:pointer;}
+  .faq-sub{font-size:11.5px;color:var(--muted);margin-bottom:16px;}
+  .faq-item{padding:12px 0;border-bottom:0.5px solid var(--hair);}
+  .faq-item:last-child{border-bottom:none;}
+  .faq-q{font-size:13px;font-weight:600;margin-bottom:3px;}
+  .faq-a{font-size:12.5px;color:var(--muted);line-height:1.5;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="brand">India Spice House</div>
+    <div class="nav-item"><span class="nav-dot"></span>Overview</div>
+    <div class="nav-item"><span class="nav-dot"></span>Calls &amp; orders</div>
+    <div class="nav-item"><span class="nav-dot"></span>Menu</div>
+    <div class="nav-item"><span class="nav-dot"></span>Reports</div>
+    <div class="nav-item"><span class="nav-dot"></span>Settings</div>
+    <div class="nav-item active"><span class="nav-dot"></span>Support</div>
+  </div>
+
+  <div class="main">
+    <div class="head">
+      <div class="h1">How can we help you today?</div>
+      <div class="h1-sub">Pick the path that fits the moment and we'll get you to the right place quickly.</div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon chat">💬</div>
+        <div class="card-title">Live Chat</div>
+        <div class="card-desc">Chat with our support team in real time for fast answers and troubleshooting help.</div>
+        <button class="card-btn">Start Chat</button>
+      </div>
+      <div class="card">
+        <div class="card-icon ticket">📄</div>
+        <div class="card-title">Support Ticket</div>
+        <div class="card-desc">Send us the full details for non-urgent issues and we'll follow up as soon as possible.</div>
+        <button class="card-btn">Submit Ticket</button>
+      </div>
+      <div class="card">
+        <div class="card-icon email">✉</div>
+        <div class="card-title">Email Support</div>
+        <div class="card-desc">Reach us at support@ordering-agent.com with any context or screenshots for our team to review.</div>
+        <button class="card-btn">Email Us</button>
+      </div>
+    </div>
+
+    <div class="status-panel">
+      <div class="status-left">
+        <span class="status-dot"></span>
+        <div>
+          <div class="status-text">All systems operational</div>
+          <div class="status-sub">Your phone agent has handled 142 calls this week with no downtime</div>
+        </div>
+      </div>
+      <div class="status-link">View status page →</div>
+    </div>
+
+    <div class="faq-panel">
+      <div class="faq-head">
+        <div class="faq-title">Frequently asked questions</div>
+        <div class="faq-link">+ Add a question</div>
+      </div>
+      <div class="faq-sub">Answers your team wrote for common customer questions — also referenced by the phone agent.</div>
+
+      <div class="faq-item">
+        <div class="faq-q">Do you offer catering for large groups?</div>
+        <div class="faq-a">Yes — we cater for 10 to 100+ people with 48 hours' notice. Ask about our catering menu and per-person pricing when you call.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Is there parking available?</div>
+        <div class="faq-a">Free parking is available directly in front of the restaurant and in the shared lot behind the building.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Do you accommodate vegan requests?</div>
+        <div class="faq-a">Most of our vegetarian dishes can be made vegan on request — just ask to hold the ghee or paneer when ordering.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What are your hours on holidays?</div>
+        <div class="faq-a">Holiday hours vary — the phone agent always has the current schedule, so just ask when you call.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
