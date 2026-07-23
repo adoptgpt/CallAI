@@ -1,0 +1,233 @@
+// Data model for the multi-tenant AI voice ordering/booking platform.
+// Matches the entities defined in the architecture doc (section 6).
+// Run: npx prisma migrate dev --name init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Vertical {
+  RESTAURANT
+  HOTEL
+  DENTAL
+  RETAIL
+}
+
+enum BackendProvider {
+  TOAST
+  CLOVER
+  SQUARE
+  CLOUDBEDS
+  DENTRIX
+  SHOPIFY
+}
+
+enum CallOutcome {
+  COMPLETED
+  ABANDONED
+  ESCALATED
+}
+
+enum TransactionType {
+  ORDER
+  BOOKING
+  APPOINTMENT
+}
+
+enum TransactionStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+}
+
+model Tenant {
+  id              String   @id @default(cuid())
+  businessName    String   // DBA / brand name shown in product (e.g. "India Spice House")
+  legalName       String?  // legal entity name, may differ from businessName
+  vertical        Vertical
+  timezone        String
+  phoneNumbers    String[] // numbers routed to the agent for this tenant
+  status          String   @default("onboarding") // onboarding | active | paused
+  servicesOffered String?  // free-text description of what the business does
+  createdAt       DateTime @default(now())
+
+  primaryContactName  String?
+  primaryContactEmail String?
+  primaryContactPhone String? // business POC's own number — distinct from
+                               // phoneNumbers, which are the agent's lines
+
+  legalInfo LegalInfo?
+
+  backendConnections BackendConnection[]
+  catalogItems       CatalogItem[]
+  faqs               BusinessFaq[]
+  agentConfig        AgentConfig?
+  calls              CallLog[]
+  spiceLevels        SpiceLevel[]
+  cateringSizeTiers  CateringSizeTier[]
+}
+
+// Legal / tax identity, kept separate from the operational Tenant record
+// since it's rarely read (only during onboarding, invoicing, or 1099
+// season) and has stricter access-control needs than everyday tenant data.
+model LegalInfo {
+  id             String    @id @default(cuid())
+  tenantId       String    @unique
+  tenant         Tenant    @relation(fields: [tenantId], references: [id])
+  entityType     String?   // LLC | sole_proprietor | corporation | ...
+  fein           String?   // Federal Employer Identification Number — encrypt at rest
+  w9OnFile       Boolean   @default(false)
+  w9DocumentUrl  String?   // pointer to stored document, not the document itself
+  billingEmail   String?
+  billingAddress String?
+  verifiedAt     DateTime? // when this info was confirmed (KYB check)
+}
+
+// Restaurant-wide spice scale, defined once and referenced by every item's
+// overlay (by `key`). Editing a level's label/description here changes what
+// it means everywhere it's used — items only store which level they are,
+// not their own copy of the definition.
+model SpiceLevel {
+  id          String @id @default(cuid())
+  tenantId    String
+  tenant      Tenant @relation(fields: [tenantId], references: [id])
+  key         String // stable short key, e.g. "mild" | "medium" | "spicy" | "very_spicy"
+  label       String
+  description String? // e.g. "noticeable warmth, most customers are fine with this"
+  sortOrder   Int     @default(0)
+
+  @@unique([tenantId, key])
+  @@index([tenantId])
+}
+
+// The set of group sizes a restaurant quotes catering portions for
+// (e.g. 10 / 15 / 20 people). Defined once per tenant so every item's
+// catering table has matching columns automatically — add a tier here
+// and it appears for every item; there's nothing to update per item.
+model CateringSizeTier {
+  id          String @id @default(cuid())
+  tenantId    String
+  tenant      Tenant @relation(fields: [tenantId], references: [id])
+  peopleCount Int    // 10, 15, 20, ...
+  sortOrder   Int    @default(0)
+
+  @@unique([tenantId, peopleCount])
+  @@index([tenantId])
+}
+
+model BackendConnection {
+  id           String          @id @default(cuid())
+  tenantId     String
+  tenant       Tenant          @relation(fields: [tenantId], references: [id])
+  provider     BackendProvider
+  // Store tokens encrypted at the application layer before they reach this
+  // column — never persist raw secrets. See src/lib/secrets.ts (stub).
+  credentials  Json
+  lastSyncAt   DateTime?
+  createdAt    DateTime        @default(now())
+
+  @@index([tenantId])
+}
+
+model CatalogItem {
+  id            String   @id @default(cuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id])
+  backendItemId String   // the POS/PMS/practice-mgmt system's own ID — stable
+                          // mapping key so overlay data survives re-sync
+  name          String
+  price         Decimal?
+  category      String?
+  available     Boolean  @default(true)
+  lastSyncedAt  DateTime @default(now())
+
+  overlay CatalogOverlay?
+
+  @@unique([tenantId, backendItemId])
+  @@index([tenantId])
+}
+
+// Platform-owned data layered on top of a synced catalog item.
+// This is what the restaurant/business staff edits (the overlay editor UI).
+model CatalogOverlay {
+  id                 String      @id @default(cuid())
+  catalogItemId      String      @unique
+  catalogItem        CatalogItem @relation(fields: [catalogItemId], references: [id])
+  allergens          String[]    @default([])
+  serves             String?
+  pieceCount         String?
+  spiceLevelKey      String?     // references SpiceLevel.key for this tenant,
+                                  // not a free-text value — keeps every item's
+                                  // "medium" meaning the same thing
+  cateringQuantities Json?       // { "10": "3 trays", "15": "4 trays", "20": "5 trays" }
+                                  // keys correspond to CateringSizeTier.peopleCount;
+                                  // recommended value, staff can override per item
+  agentNotes         String?
+  reviewed           Boolean     @default(false)
+  updatedAt          DateTime    @updatedAt
+}
+
+model BusinessFaq {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  question  String
+  answer    String
+  category  String?
+  createdAt DateTime @default(now())
+
+  @@index([tenantId])
+}
+
+model AgentConfig {
+  id                String   @id @default(cuid())
+  tenantId          String   @unique
+  tenant            Tenant   @relation(fields: [tenantId], references: [id])
+  greetingScript    String
+  tone              String   @default("friendly")
+  allergyStrictness String   @default("always_defer") // always_defer | answer_if_known
+  fallbackNumber    String
+  supportedLanguages String[] @default(["en"]) // BCP-47 codes, e.g. "en","te","hi","es","bn","ur","so"
+  languageMode      String   @default("auto_detect") // auto_detect | fixed
+  staffReviewLanguage String @default("en") // language the call review screen translates INTO for staff
+}
+
+model CallLog {
+  id               String       @id @default(cuid())
+  tenantId         String
+  tenant           Tenant       @relation(fields: [tenantId], references: [id])
+  callerNumber     String
+  startedAt        DateTime     @default(now())
+  durationSeconds  Int?
+  outcome          CallOutcome?
+  escalationReason String?
+  recordingUrl     String?
+  detectedLanguage String?      // BCP-47 code detected from the caller, e.g. "te", "es"
+  transcript       Json?        // array of {speaker, text, timestampSeconds} in the
+                                 // language actually spoken on the call
+  transcriptTranslated Json?    // same shape, machine-translated into
+                                 // AgentConfig.staffReviewLanguage — this is what
+                                 // the call review screen shows by default when
+                                 // detectedLanguage differs from staffReviewLanguage
+
+  transaction Transaction?
+
+  @@index([tenantId])
+}
+
+model Transaction {
+  id                String            @id @default(cuid())
+  callId            String            @unique
+  call              CallLog           @relation(fields: [callId], references: [id])
+  tenantId          String
+  type              TransactionType
+  backendReferenceId String?          // ID returned by the POS/PMS after a successful write
+  status            TransactionStatus @default(PENDING)
+  amount            Decimal?
+  createdAt         DateTime          @default(now())
+}
